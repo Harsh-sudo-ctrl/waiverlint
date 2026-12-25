@@ -1,0 +1,15 @@
+{
+  "warnDays": 14,
+  "requireExpiry": "security",
+  "requireReason": "security",
+  "requireTicket": "off",
+  "requireOwner": "off",
+  "failOn": "error",
+  "ignore": [
+    ".git/**",
+    "node_modules/**",
+    "coverage/**",
+    "examples/**",
+    "test/**"
+  ]
+}

@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Lint, test & self-check (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["20", "22"]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4 # Note: pin to full commit SHA before production releases
+
+      - name: Set up Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v4 # Note: pin to full commit SHA before production releases
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Run static linter
+        run: npm run lint
+
+      - name: Run test suite with coverage
+        run: npm run test:coverage
+
+      - name: Dogfood waiverlint on itself
+        run: npm run self-check

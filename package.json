@@ -1,0 +1,59 @@
+{
+  "name": "waiverlint",
+  "version": "0.1.0",
+  "description": "Zero-dependency CLI and library to audit, expire, and ratchet security and linter suppressions across JS/TS, Python, Go, Rust, Semgrep, Gitleaks, Trivy, and OSV-Scanner.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "bin": {
+    "waiverlint": "./bin/waiverlint.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "types/",
+    "action.yml",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "lint": "node scripts/lint.mjs",
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage",
+    "self-check": "node bin/waiverlint.js check . --config .waiverlint.json"
+  },
+  "keywords": [
+    "security",
+    "suppression",
+    "waiver",
+    "linter",
+    "sarif",
+    "ci",
+    "eslint-disable",
+    "nosemgrep",
+    "noqa",
+    "trivyignore",
+    "osv-scanner",
+    "ratchet",
+    "governance"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Harsh-sudo-ctrl/waiverlint.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Harsh-sudo-ctrl/waiverlint/issues"
+  },
+  "homepage": "https://github.com/Harsh-sudo-ctrl/waiverlint#readme"
+}

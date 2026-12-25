@@ -1,0 +1,4 @@
+# Sample .trivyignore file
+CVE-2024-0001 exp:2026-02-01 # Expired example waiver
+CVE-2024-0002 exp:2027-06-30 # Not affected; feature disabled in build @sec-team
+CVE-2024-0003 # Missing expiration date example

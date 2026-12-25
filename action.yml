@@ -1,0 +1,112 @@
+name: "waiverlint"
+description: "Audit, enforce expiration dates, and ratchet security and linter suppressions across your repository with optional SARIF output."
+author: "waiverlint contributors"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  path:
+    description: "Path(s) to scan (space-separated)."
+    required: false
+    default: "."
+  format:
+    description: "Output format: text, json, markdown, or sarif."
+    required: false
+    default: "text"
+  config:
+    description: "Optional path to a .waiverlint.json config file."
+    required: false
+    default: ""
+  baseline:
+    description: "Optional path to a baseline JSON file for ratchet enforcement."
+    required: false
+    default: ""
+  warn-days:
+    description: "Days before expiration to emit expiring-soon warnings."
+    required: false
+    default: ""
+  max-days:
+    description: "Optional maximum allowed days until expiration."
+    required: false
+    default: ""
+  require-expiry:
+    description: "Require expiry dates: off, security, or all."
+    required: false
+    default: ""
+  require-reason:
+    description: "Require justification reasons: off, security, or all."
+    required: false
+    default: ""
+  require-ticket:
+    description: "Require ticket/issue references: off, security, or all."
+    required: false
+    default: ""
+  require-owner:
+    description: "Require owner handles: off, security, or all."
+    required: false
+    default: ""
+  fail-on:
+    description: "Minimum severity to fail CI: error or warning."
+    required: false
+    default: "error"
+  output:
+    description: "Optional output file path (useful for SARIF upload)."
+    required: false
+    default: ""
+
+outputs:
+  exit-code:
+    description: "Exit code returned by waiverlint."
+    value: ${{ steps.run.outputs.exit-code }}
+  report-file:
+    description: "Path to the generated report file if output was specified."
+    value: ${{ steps.run.outputs.report-file }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+
+    - name: Run waiverlint
+      id: run
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
+        INPUT_WARN_DAYS: ${{ inputs.warn-days }}
+        INPUT_MAX_DAYS: ${{ inputs.max-days }}
+        INPUT_REQUIRE_EXPIRY: ${{ inputs.require-expiry }}
+        INPUT_REQUIRE_REASON: ${{ inputs.require-reason }}
+        INPUT_REQUIRE_TICKET: ${{ inputs.require-ticket }}
+        INPUT_REQUIRE_OWNER: ${{ inputs.require-owner }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_OUTPUT: ${{ inputs.output }}
+      run: |
+        args=(check --format "$INPUT_FORMAT" --fail-on "$INPUT_FAIL_ON")
+        if [[ -n "$INPUT_CONFIG" ]]; then args+=(--config "$INPUT_CONFIG"); fi
+        if [[ -n "$INPUT_BASELINE" ]]; then args+=(--baseline "$INPUT_BASELINE"); fi
+        if [[ -n "$INPUT_WARN_DAYS" ]]; then args+=(--warn-days "$INPUT_WARN_DAYS"); fi
+        if [[ -n "$INPUT_MAX_DAYS" ]]; then args+=(--max-days "$INPUT_MAX_DAYS"); fi
+        if [[ -n "$INPUT_REQUIRE_EXPIRY" ]]; then args+=(--require-expiry "$INPUT_REQUIRE_EXPIRY"); fi
+        if [[ -n "$INPUT_REQUIRE_REASON" ]]; then args+=(--require-reason "$INPUT_REQUIRE_REASON"); fi
+        if [[ -n "$INPUT_REQUIRE_TICKET" ]]; then args+=(--require-ticket "$INPUT_REQUIRE_TICKET"); fi
+        if [[ -n "$INPUT_REQUIRE_OWNER" ]]; then args+=(--require-owner "$INPUT_REQUIRE_OWNER"); fi
+        if [[ -n "$INPUT_OUTPUT" ]]; then
+          args+=(--output "$INPUT_OUTPUT")
+          echo "report-file=$INPUT_OUTPUT" >> "$GITHUB_OUTPUT"
+        fi
+        # Split whitespace-delimited paths without invoking eval.
+        read -r -a target_paths <<< "$INPUT_PATH"
+        args+=("${target_paths[@]}")
+        set +e
+        node "${GITHUB_ACTION_PATH}/bin/waiverlint.js" "${args[@]}"
+        code=$?
+        set -e
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        exit "$code"

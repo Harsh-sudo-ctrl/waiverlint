@@ -1,0 +1,11 @@
+# Sample osv-scanner.toml ignore configuration
+
+[[IgnoredVulns]]
+id = "GHSA-0000-0000-0001"
+ignoreUntil = "2026-01-10"
+reason = "Expired demo exception"
+
+[[IgnoredVulns]]
+id = "GHSA-0000-0000-0002"
+ignoreUntil = "2027-05-01"
+reason = "Waiting for upstream minor release #12"
